@@ -113,6 +113,6 @@ done
 %{_datadir}/raidhos/catalog/keys/*.asc
 
 %changelog
-* Sat May 17 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com> - 0.0.1-1
+* Sat May 17 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.1-1
 - Initial Fedora / RHEL package. Ships CLI + privileged helper +
   polkit policy + catalog keyring.

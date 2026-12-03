@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Maintainer: Sebastien Rousseau <sebastian.rousseau@gmail.com>
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 #
 # Binary AUR PKGBUILD: installs the pre-built, cosign-signed
 # release tarball instead of compiling from source. Useful for
