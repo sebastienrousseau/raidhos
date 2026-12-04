@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-# Maintainer: Sebastien Rousseau <sebastian.rousseau@gmail.com>
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
 #
 # AUR PKGBUILD for RaidhOS. Covers Arch, CachyOS, Manjaro,
 # EndeavourOS, Garuda — any pacman-based distro.

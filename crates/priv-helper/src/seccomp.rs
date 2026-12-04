@@ -68,12 +68,19 @@ fn build_denylist(names: &[&str], arch: TargetArch) -> Result<BpfProgram, String
         SeccompAction::Allow,
         SeccompAction::Errno(libc::EPERM as u32),
         arch,
-    )
-    .map_err(|e| format!("build seccomp filter: {e}"))?;
+    );
+    let filter = backend_context(filter, "build seccomp filter")?;
 
-    filter
-        .try_into()
-        .map_err(|e: seccompiler::BackendError| format!("compile seccomp BPF: {e}"))
+    backend_context(filter.try_into(), "compile seccomp BPF")
+}
+
+/// Prefix a seccompiler backend error with the step that failed, as
+/// `"<step>: <error>"`. One shared mapping for the build and compile
+/// steps of [`build_denylist`]; neither fails with the fixed actions
+/// and the short denylist used here, so a unit test feeds it an error
+/// directly to exercise the formatting.
+fn backend_context<T>(res: Result<T, seccompiler::BackendError>, step: &str) -> Result<T, String> {
+    res.map_err(|e| format!("{step}: {e}"))
 }
 
 fn denied_syscalls() -> &'static [&'static str] {
@@ -150,6 +157,18 @@ fn aarch64_syscall(name: &str) -> Option<i64> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn backend_context_prefixes_the_failed_step() {
+        let err = backend_context::<()>(
+            Err(seccompiler::BackendError::IdenticalActions),
+            "build seccomp filter",
+        )
+        .unwrap_err();
+        assert!(err.starts_with("build seccomp filter: "), "{err}");
+        assert!(err.len() > "build seccomp filter: ".len(), "{err}");
+        assert_eq!(backend_context(Ok(7), "compile seccomp BPF"), Ok(7));
+    }
 
     #[test]
     fn denylist_contains_expected_kernel_primitives() {

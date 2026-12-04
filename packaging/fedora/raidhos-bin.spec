@@ -95,6 +95,6 @@ install -Dpm 0644 CHANGELOG.md %{buildroot}%{_docdir}/%{name}/CHANGELOG.md
 %{_datadir}/raidhos/catalog/keys/*.asc
 
 %changelog
-* Sun May 18 2026 Sebastien Rousseau <sebastian.rousseau@gmail.com> - 0.0.1-1
+* Sun May 18 2026 Sebastien Rousseau <sebastienrousseau@users.noreply.github.com> - 0.0.1-1
 - Initial binary-only RPM. Repackages the cosign-signed release
   tarball; same on-disk layout as the source-built package.
