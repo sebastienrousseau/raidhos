@@ -27,23 +27,29 @@ fn prepare_simulator(path: &str, size_mb: u64) -> Result<String, String> {
         if bytes == 0 {
             return Err("simulator size must be > 0 MiB".to_string());
         }
-        let mut f = OpenOptions::new()
+        let opened = OpenOptions::new()
             .create(true)
             .truncate(true)
             .write(true)
-            .open(p)
-            .map_err(|e| format!("create {path}: {e}"))?;
+            .open(p);
+        let mut f = io_context(opened, "create", path)?;
         // Seek + single-byte write produces a sparse file on every
         // supported filesystem.
-        f.seek(SeekFrom::Start(bytes - 1))
-            .map_err(|e| format!("seek {path}: {e}"))?;
-        f.write_all(&[0u8])
-            .map_err(|e| format!("write {path}: {e}"))?;
+        io_context(f.seek(SeekFrom::Start(bytes - 1)), "seek", path)?;
+        io_context(f.write_all(&[0u8]), "write", path)?;
         eprintln!("simulator: created sparse file {path} ({size_mb} MiB)");
     } else {
         eprintln!("simulator: reusing existing file {path}");
     }
     Ok(path.to_string())
+}
+
+/// Prefix an I/O error with the operation and path that failed, as
+/// `"<op> <path>: <error>"`. One shared mapping for the create, seek
+/// and write steps of [`prepare_simulator`], so a single failing-path
+/// test exercises the error formatting for all three.
+fn io_context<T>(res: std::io::Result<T>, op: &str, path: &str) -> Result<T, String> {
+    res.map_err(|e| format!("{op} {path}: {e}"))
 }
 
 /// Print one line per disk — matches the documented contract of
@@ -250,6 +256,24 @@ fn main() {
                 }
             }
         },
+    }
+}
+
+#[cfg(test)]
+mod simulator_tests {
+    use super::*;
+
+    /// A simulator path whose parent directory does not exist cannot
+    /// be created: the error names the failing step and the path.
+    #[test]
+    fn prepare_simulator_reports_create_failure() {
+        let dir =
+            std::env::temp_dir().join(format!("raidhos-missing-parent-{}", std::process::id()));
+        assert!(!dir.exists(), "fixture directory must not exist");
+        let path = dir.join("sim.img");
+        let path = path.to_str().expect("temp path is UTF-8");
+        let err = prepare_simulator(path, 1).unwrap_err();
+        assert!(err.starts_with(&format!("create {path}: ")), "got: {err}");
     }
 }
 
