@@ -20,6 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The tauri, clap, thiserror and GitHub Actions groups and libc 0.2.190
   (Dependabot #45 to #49).
+- clap 4.6.7 -> 4.6.10 with clap_complete 4.6.12 and clap_mangen 0.3.4
+  (Dependabot #63), and sha2 0.11.1 -> 0.11.3 (Dependabot #65).
 
 ## [0.0.3] - 2026-08-03
 
